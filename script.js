@@ -66,40 +66,54 @@ function showScreen(id) {
 
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
+// ================= PASSWORD ATTEMPTS FIREBASE =================
+
+async function savePasswordAttempt(status, passwordLength) {
+  try {
+    await db.collection("passwordAttempts").add({
+      status: status,
+      passwordLength: passwordLength,
+      timestamp: firebase.firestore.FieldValue.serverTimestamp()
+    });
+
+    console.log("Password attempt Firebase mein save ho gaya:", status);
+    return true;
+
+  } catch (error) {
+    console.error("Password Firebase Error:", error.code, error.message);
+    return false;
+  }
+}
+
+
 // ================= PASSWORD PROTECTION =================
 
 document.getElementById("passwordForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
 
-    e.preventDefault();
+  const passwordInput = document.getElementById("passwordInput");
+  const password = passwordInput.value;
+  const error = document.getElementById("passwordError");
 
-    const passwordInput = document.getElementById("passwordInput");
+  if (password === "AR") {
 
-    const password = passwordInput.value;
+    // Correct password Firebase mein save karein
+    await savePasswordAttempt("CORRECT", password.length);
 
-    const error = document.getElementById("passwordError");
+    error.textContent = "";
+    passwordInput.value = "";
 
-    if (password === "AR") {
+    flyRomanticEmojis(40);
+    showScreen("welcome");
 
-        await logPasswordAttempt("SUCCESS", password.length);
+  } else {
 
-        error.textContent = "";
+    // Wrong password Firebase mein save karein
+    await savePasswordAttempt("WRONG", password.length);
 
-        passwordInput.value = "";
-
-        flyRomanticEmojis(40);
-
-        showScreen("welcome");
-
-    } else {
-
-        await logPasswordAttempt("FAILED", password.length);
-
-        error.textContent = "Wrong password! Try again 🥺💗";
-
-        passwordInput.value = "";
-
-    }
-
+    error.textContent = "Wrong password! Try again 🥺💗";
+    passwordInput.value = "";
+  }
 });
 // Flying hearts and flowers
 function flyRomanticEmojis(total = 35) {
