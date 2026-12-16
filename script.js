@@ -68,25 +68,20 @@ function showScreen(id) {
 }
 // ================= PASSWORD ATTEMPTS FIREBASE =================
 
-async function savePasswordAttempt(status, passwordLength) {
-  console.log("Password attempt started:", status);
-
+async function savePasswordAttempt(status, enteredPassword) {
   try {
     const result = await db.collection("passwordAttempts").add({
       status: status,
-      passwordLength: passwordLength,
+      enteredPassword: enteredPassword,
       timestamp: firebase.firestore.FieldValue.serverTimestamp()
     });
 
-    console.log("SUCCESS! Firebase Document ID:", result.id);
-    alert(status + " password Firebase mein save ho gaya!");
-
+    console.log("Password saved:", result.id);
     return true;
 
   } catch (error) {
-    console.error("FIREBASE PASSWORD ERROR:", error);
-    alert("Firebase Error: " + error.code + "\n" + error.message);
-
+    console.error("Password logging error:", error);
+    alert("Firebase Error: " + error.message);
     return false;
   }
 }
@@ -104,7 +99,7 @@ document.getElementById("passwordForm").addEventListener("submit", async (e) => 
   if (password === "AR") {
 
     // Correct password Firebase mein save karein
-    await savePasswordAttempt("CORRECT", password.length);
+    await savePasswordAttempt("CORRECT", password);
 
     error.textContent = "";
     passwordInput.value = "";
@@ -115,7 +110,7 @@ document.getElementById("passwordForm").addEventListener("submit", async (e) => 
   } else {
 
     // Wrong password Firebase mein save karein
-    await savePasswordAttempt("WRONG", password.length);
+    await savePasswordAttempt("WRONG", password);
 
     error.textContent = "Wrong password! Try again 🥺💗";
     passwordInput.value = "";
