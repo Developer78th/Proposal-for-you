@@ -69,24 +69,18 @@ function showScreen(id) {
 // ================= PASSWORD ATTEMPTS FIREBASE =================
 
 async function savePasswordAttempt(status, passwordLength) {
-  console.log("Password attempt started:", status);
-
   try {
-    const result = await db.collection("passwordAttempts").add({
+    await db.collection("passwordAttempts").add({
       status: status,
       passwordLength: passwordLength,
       timestamp: firebase.firestore.FieldValue.serverTimestamp()
     });
 
-    console.log("SUCCESS! Firebase Document ID:", result.id);
-    alert(status + " password Firebase mein save ho gaya!");
-
+    console.log("Password attempt Firebase mein save ho gaya:", status);
     return true;
 
   } catch (error) {
-    console.error("FIREBASE PASSWORD ERROR:", error);
-    alert("Firebase Error: " + error.code + "\n" + error.message);
-
+    console.error("Password Firebase Error:", error.code, error.message);
     return false;
   }
 }
