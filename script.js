@@ -13,6 +13,31 @@ const firebaseConfig = {
 firebase.initializeApp(firebaseConfig);
 
 const db = firebase.firestore();
+// ================= PASSWORD ATTEMPT LOGGING =================
+
+async function logPasswordAttempt(status, passwordLength) {
+
+    try {
+
+        await db.collection("passwordAttempts").add({
+
+            status: status,
+
+            passwordLength: passwordLength,
+
+            timestamp: firebase.firestore.FieldValue.serverTimestamp()
+
+        });
+
+        console.log("Password attempt saved:", status);
+
+    } catch (error) {
+
+        console.error("Password logging error:", error);
+
+    }
+
+}
 
 // Rabia ka response Firebase mein save karna
 async function saveRabiaResponse(answer) {
@@ -41,23 +66,40 @@ function showScreen(id) {
 
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
-// Password Protection
-document.getElementById("passwordForm").addEventListener("submit", (e) => {
-  e.preventDefault();
+// ================= PASSWORD PROTECTION =================
 
-  const password = document.getElementById("passwordInput").value;
-  const error = document.getElementById("passwordError");
+document.getElementById("passwordForm").addEventListener("submit", async (e) => {
 
-  if (password === "AR") {
-    error.textContent = "";
-    document.getElementById("passwordInput").value = "";
+    e.preventDefault();
 
-    flyRomanticEmojis(40);
-    showScreen("welcome");
-  } else {
-    error.textContent = "Wrong password! Try again 🥺💗";
-    document.getElementById("passwordInput").value = "";
-  }
+    const passwordInput = document.getElementById("passwordInput");
+
+    const password = passwordInput.value;
+
+    const error = document.getElementById("passwordError");
+
+    if (password === "AR") {
+
+        await logPasswordAttempt("SUCCESS", password.length);
+
+        error.textContent = "";
+
+        passwordInput.value = "";
+
+        flyRomanticEmojis(40);
+
+        showScreen("welcome");
+
+    } else {
+
+        await logPasswordAttempt("FAILED", password.length);
+
+        error.textContent = "Wrong password! Try again 🥺💗";
+
+        passwordInput.value = "";
+
+    }
+
 });
 // Flying hearts and flowers
 function flyRomanticEmojis(total = 35) {
